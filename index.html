@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>E-Waste Impact Calculator</title>
+  <style>
+    /* ===== RESET & BASE ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --green-50:  #eaf3de;
+      --green-100: #c0dd97;
+      --green-200: #97c459;
+      --green-400: #639922;
+      --green-600: #3b6d11;
+      --green-800: #27500a;
+      --green-900: #173404;
+      --teal-50:  #e1f5ee;
+      --teal-100: #9fe1cb;
+      --teal-400: #1d9e75;
+      --teal-600: #0f6e56;
+      --teal-800: #085041;
+      --amber-50:  #faeeda;
+      --amber-100: #fac775;
+      --amber-400: #ba7517;
+      --amber-800: #633806;
+      --red-50:   #fcebeb;
+      --red-200:  #f09595;
+      --red-600:  #a32d2d;
+      --red-800:  #791f1f;
+      --gray-50:  #f1efe8;
+      --gray-100: #d3d1c7;
+      --gray-200: #b4b2a9;
+      --gray-400: #888780;
+      --gray-600: #5f5e5a;
+      --gray-800: #444441;
+      --gray-900: #2c2c2a;
+      --bg: #f8faf4;
+      --surface: #ffffff;
+      --nav-h: 60px;
+      --radius: 12px;
+      --shadow: 0 2px 12px rgba(39,80,10,0.08);
+      --transition: 0.28s cubic-bezier(.4,0,.2,1);
+    }
+
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--gray-900);
+      min-height: 100vh;
+      line-height: 1.65;
+    }
+
+    /* ===== NAVBAR ===== */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: var(--nav-h);
+      background: var(--green-800);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2rem;
+      z-index: 100;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.18);
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--green-50);
+      font-size: 1.1rem;
+      font-weight: 600;
+      text-decoration: none;
+      letter-spacing: -0.01em;
+    }
+
+    .nav-brand .leaf {
+      width: 28px; height: 28px;
+      background: var(--green-400);
+      border-radius: 50% 4px 50% 4px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 4px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      display: block;
+      padding: 6px 14px;
+      border-radius: 6px;
+      color: var(--green-100);
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 500;
+      transition: background var(--transition), color var(--transition);
+    }
+
+    .nav-links a:hover {
+      background: rgba(255,255,255,0.12);
+      color: #fff;
+    }
+
+    .nav-links a.active {
+      background: var(--green-400);
+      color: var(--green-900);
+    }
+
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 4px;
+    }
+    .hamburger span {
+      display: block;
+      width: 22px; height: 2px;
+      background: var(--green-50);
+      border-radius: 2px;
+      transition: transform 0.2s;
+    }
+
+    /* ===== PAGE WRAPPER ===== */
+    main {
+      padding-top: var(--nav-h);
+    }
+
+    section {
+      display: none;
+      min-height: calc(100vh - var(--nav-h));
+      padding: 3rem 1.5rem;
+      max-width: 900px;
+      margin: 0 auto;
+      animation: fadeSlideIn 0.32s ease forwards;
+    }
+
+    section.active {
+      display: block;
+    }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ===== TYPOGRAPHY ===== */
+    h1 { font-size: 2.4rem; font-weight: 700; line-height: 1.2; color: var(--green-800); }
+    h2 { font-size: 1.7rem; font-weight: 700; color: var(--green-800); margin-bottom: 0.5rem; }
+    h3 { font-size: 1.15rem; font-weight: 600; color: var(--green-600); margin-bottom: 0.4rem; }
+    p  { margin-bottom: 1rem; color: var(--gray-800); }
+
+    .tag {
+      display: inline-block;
+      background: var(--green-50);
+      color: var(--green-600);
+      border: 1px solid var(--green-100);
+      border-radius: 100px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 3px 12px;
+      margin-bottom: 1rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    /* ===== CARDS ===== */
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      border: 1px solid rgba(99,153,34,0.12);
+      box-shadow: var(--shadow);
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 1rem;
+    }
+
+    /* ===== BUTTONS ===== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 24px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: transform var(--transition), box-shadow var(--transition), background var(--transition);
+    }
+
+    .btn:active { transform: scale(0.97); }
+
+    .btn-primary {
+      background: var(--green-600);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(59,109,17,0.25);
+    }
+    .btn-primary:hover { background: var(--green-800); box-shadow: 0 4px 16px rgba(59,109,17,0.3); }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--green-600);
+      border: 1.5px solid var(--green-400);
+    }
+    .btn-outline:hover { background: var(--green-50); }
+
+    .btn-sm { padding: 7px 16px; font-size: 0.85rem; }
+
+    /* ===== FORM ===== */
+    .form-group {
+      margin-bottom: 1.2rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--gray-800);
+      margin-bottom: 6px;
+      letter-spacing: 0.01em;
+    }
+
+    select, input[type="number"] {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1.5px solid var(--gray-100);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      background: var(--surface);
+      color: var(--gray-900);
+      transition: border-color 0.2s;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+
+    select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23888780' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      padding-right: 36px;
+    }
+
+    select:focus, input[type="number"]:focus {
+      outline: none;
+      border-color: var(--green-400);
+      box-shadow: 0 0 0 3px rgba(99,153,34,0.15);
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 1.5rem;
+    }
+
+    /* ===== RESULT BOX ===== */
+    #result-box {
+      display: none;
+      margin-top: 2rem;
+      animation: fadeSlideIn 0.3s ease forwards;
+    }
+
+    #result-box.visible { display: block; }
+
+    .result-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 1.5rem;
+    }
+
+    .result-header .check {
+      width: 40px; height: 40px;
+      background: var(--green-400);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      color: #fff;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+      margin-bottom: 1.25rem;
+    }
+
+    .metric-card {
+      background: var(--gray-50);
+      border-radius: 10px;
+      padding: 1rem;
+      text-align: center;
+    }
+
+    .metric-card .label {
+      font-size: 0.78rem;
+      color: var(--gray-600);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 6px;
+    }
+
+    .metric-card .value {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: var(--green-600);
+      line-height: 1.1;
+    }
+
+    .metric-card .unit {
+      font-size: 0.8rem;
+      color: var(--gray-400);
+      margin-top: 2px;
+    }
+
+    .warning-card {
+      background: var(--amber-50);
+      border: 1px solid var(--amber-100);
+      border-radius: 10px;
+      padding: 1rem 1.25rem;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .warning-card .icon { font-size: 20px; flex-shrink: 0; margin-top: 2px; }
+
+    .good-card {
+      background: var(--teal-50);
+      border: 1px solid var(--teal-100);
+      border-radius: 10px;
+      padding: 1rem 1.25rem;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      margin-top: 10px;
+    }
+
+    /* ===== HOME HERO ===== */
+    .hero {
+      padding: 2rem 0 3rem;
+    }
+
+    .hero .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--green-400);
+      font-weight: 600;
+      font-size: 0.9rem;
+      margin-bottom: 1rem;
+    }
+
+    .hero .eyebrow::before {
+      content: '';
+      display: block;
+      width: 24px; height: 2px;
+      background: var(--green-400);
+    }
+
+    .hero h1 { margin-bottom: 1.2rem; }
+
+    .hero .lead {
+      font-size: 1.1rem;
+      color: var(--gray-600);
+      max-width: 560px;
+      margin-bottom: 2rem;
+    }
+
+    .stat-row {
+      display: flex;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+      margin: 2.5rem 0;
+    }
+
+    .stat-item {
+      flex: 1;
+      min-width: 140px;
+      background: var(--surface);
+      border: 1px solid rgba(99,153,34,0.14);
+      border-radius: var(--radius);
+      padding: 1.1rem 1.25rem;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-item .big {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: var(--green-600);
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+
+    .stat-item .desc {
+      font-size: 0.82rem;
+      color: var(--gray-600);
+    }
+
+    /* ===== IMPACT PAGE ===== */
+    .toxin-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    .toxin-card {
+      background: var(--red-50);
+      border: 1px solid var(--red-200);
+      border-radius: var(--radius);
+      padding: 1.1rem 1.25rem;
+    }
+
+    .toxin-card .name {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--red-800);
+      margin-bottom: 4px;
+    }
+
+    .toxin-card p {
+      font-size: 0.85rem;
+      color: var(--red-600);
+      margin: 0;
+    }
+
+    .comparison-row {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      background: var(--green-50);
+      border: 1px solid var(--green-100);
+      border-radius: var(--radius);
+      padding: 1.1rem 1.25rem;
+      margin-bottom: 10px;
+    }
+
+    .comparison-row .icon { font-size: 2rem; flex-shrink: 0; }
+
+    /* ===== TIPS PAGE ===== */
+    .tips-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1.1rem;
+      margin-top: 1.25rem;
+    }
+
+    .tip-card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      border: 1px solid rgba(99,153,34,0.14);
+      box-shadow: var(--shadow);
+      padding: 1.3rem;
+      transition: transform 0.22s, box-shadow 0.22s;
+    }
+
+    .tip-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 24px rgba(39,80,10,0.12);
+    }
+
+    .tip-card .tip-icon {
+      width: 44px; height: 44px;
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px;
+      margin-bottom: 0.9rem;
+    }
+
+    .tip-card .tip-icon.green  { background: var(--green-50); }
+    .tip-card .tip-icon.teal   { background: var(--teal-50); }
+    .tip-card .tip-icon.amber  { background: var(--amber-50); }
+
+    .tip-card h3 { margin-bottom: 6px; }
+    .tip-card p  { font-size: 0.88rem; margin: 0; color: var(--gray-600); }
+
+    /* ===== ABOUT PAGE ===== */
+    .about-hero {
+      background: linear-gradient(135deg, var(--green-800), var(--teal-600));
+      border-radius: 16px;
+      padding: 2.5rem;
+      color: #fff;
+      margin-bottom: 1.5rem;
+    }
+
+    .about-hero h2 { color: #fff; }
+    .about-hero p  { color: rgba(255,255,255,0.85); }
+
+    .fact-list { list-style: none; }
+    .fact-list li {
+      display: flex;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--gray-50);
+      font-size: 0.92rem;
+      color: var(--gray-800);
+    }
+    .fact-list li:last-child { border-bottom: none; }
+    .fact-list li .dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--green-400);
+      flex-shrink: 0;
+      margin-top: 7px;
+    }
+
+    /* ===== FOOTER ===== */
+    footer {
+      text-align: center;
+      padding: 2rem 1rem;
+      font-size: 0.8rem;
+      color: var(--gray-400);
+      margin-top: 2rem;
+      border-top: 1px solid var(--gray-50);
+    }
+
+    /* ===== PROGRESS BAR ===== */
+    .bar-wrap {
+      background: var(--gray-50);
+      border-radius: 100px;
+      height: 10px;
+      margin-bottom: 6px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 100px;
+      background: var(--green-400);
+      transition: width 0.8s cubic-bezier(.4,0,.2,1);
+    }
+    .bar-fill.red { background: var(--red-600); }
+    .bar-fill.amber { background: var(--amber-400); }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 620px) {
+      h1 { font-size: 1.8rem; }
+      nav { padding: 0 1rem; }
+      .nav-links { display: none; flex-direction: column; position: absolute; top: var(--nav-h); left: 0; right: 0; background: var(--green-800); padding: 0.5rem 1rem 1rem; gap: 2px; }
+      .nav-links.open { display: flex; }
+      .hamburger { display: flex; }
+      section { padding: 2rem 1rem; }
+      .stat-row { gap: 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ===== NAVIGATION ===== -->
+<nav>
+  <a class="nav-brand" href="#" onclick="showSection('home'); return false;">
+    <div class="leaf">♻</div>
+    EcoCalc
+  </a>
+  <button class="hamburger" id="hamburger" aria-label="Menu" onclick="toggleMenu()">
+    <span></span><span></span><span></span>
+  </button>
+  <ul class="nav-links" id="nav-links">
+    <li><a href="#" onclick="showSection('home')"       data-section="home">Home</a></li>
+    <li><a href="#" onclick="showSection('calculator')" data-section="calculator">Calculator</a></li>
+    <li><a href="#" onclick="showSection('impact')"     data-section="impact">Impact</a></li>
+    <li><a href="#" onclick="showSection('tips')"       data-section="tips">Tips</a></li>
+    <li><a href="#" onclick="showSection('about')"      data-section="about">About</a></li>
+  </ul>
+</nav>
+
+<main>
+
+<!-- ===========================
+     SECTION: HOME
+     =========================== -->
+<section id="home" class="active">
+  <div class="hero">
+    <div class="eyebrow">Environmental Awareness Tool</div>
+    <h1>E-Waste Impact<br>Calculator</h1>
+    <p class="lead">
+      Every old device tells a hidden story of pollution. Discover the real environmental cost of your electronics — and learn how to do better.
+    </p>
+    <div style="display:flex; gap:12px; flex-wrap:wrap;">
+      <button class="btn btn-primary" onclick="showSection('calculator')">
+        ⚡ Start Calculating
+      </button>
+      <button class="btn btn-outline" onclick="showSection('impact')">
+        Learn the Impact
+      </button>
+    </div>
+
+    <div class="stat-row">
+      <div class="stat-item">
+        <div class="big">62M</div>
+        <div class="desc">Tonnes of e-waste generated globally each year</div>
+      </div>
+      <div class="stat-item">
+        <div class="big">17%</div>
+        <div class="desc">Of global e-waste is formally recycled</div>
+      </div>
+      <div class="stat-item">
+        <div class="big">$57B</div>
+        <div class="desc">Worth of gold, silver &amp; copper discarded annually</div>
+      </div>
+    </div>
+
+    <div class="card" style="border-left: 4px solid var(--green-400); border-radius: 8px;">
+      <h3 style="margin-bottom:6px;">What is e-waste?</h3>
+      <p style="margin:0; font-size:0.92rem; color:var(--gray-600);">
+        Electronic waste (e-waste) is any discarded electrical or electronic device — phones, laptops, TVs, batteries, and more. When improperly disposed of, these devices leach toxic materials like lead, mercury, and cadmium into soil and water, causing serious harm to ecosystems and human health.
+      </p>
+    </div>
+  </div>
+  <footer>Made to raise awareness about responsible e-waste disposal.</footer>
+</section>
+
+
+<!-- ===========================
+     SECTION: CALCULATOR
+     =========================== -->
+<section id="calculator">
+  <div class="tag">Estimation Tool</div>
+  <h2>E-Waste Calculator</h2>
+  <p>Enter details about your devices to estimate their environmental impact.</p>
+
+  <div class="card">
+    <div class="grid-2">
+      <div class="form-group">
+        <label for="device-type">Device Type</label>
+        <select id="device-type">
+          <option value="">— Select a device —</option>
+          <option value="phone">Smartphone / Tablet</option>
+          <option value="laptop">Laptop / Computer</option>
+          <option value="tv">Television / Monitor</option>
+          <option value="battery">Battery / UPS</option>
+          <option value="fridge">Refrigerator / AC</option>
+          <option value="washer">Washing Machine / Dishwasher</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="device-count">Number of Devices</label>
+        <input type="number" id="device-count" min="1" max="9999" placeholder="e.g. 2" />
+      </div>
+
+      <div class="form-group">
+        <label for="disposal-method">Disposal Method</label>
+        <select id="disposal-method">
+          <option value="">— Select method —</option>
+          <option value="recycled">Properly Recycled ✅</option>
+          <option value="landfill">Sent to Landfill ⚠️</option>
+          <option value="unknown">Unknown / Unsure ❓</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="device-age">Average Device Age (years)</label>
+        <input type="number" id="device-age" min="1" max="30" placeholder="e.g. 3" />
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="calculate()">⚡ Calculate Impact</button>
+      <button class="btn btn-outline" onclick="resetCalculator()">↺ Reset</button>
+    </div>
+  </div>
+
+  <!-- Result Box -->
+  <div id="result-box">
+    <div class="card">
+      <div class="result-header">
+        <div class="check">✓</div>
+        <div>
+          <div style="font-weight:700; font-size:1.1rem; color:var(--green-800);">Impact Estimate Ready</div>
+          <div id="result-summary" style="font-size:0.85rem; color:var(--gray-600);"></div>
+        </div>
+      </div>
+
+      <div class="metric-grid" id="metric-grid">
+        <!-- Filled by JS -->
+      </div>
+
+      <div style="margin-top:1.2rem;">
+        <div style="font-size:0.82rem; font-weight:600; color:var(--gray-600); text-transform:uppercase; letter-spacing:0.04em; margin-bottom:10px;">Material Breakdown</div>
+        <div id="material-bars"></div>
+      </div>
+
+      <div id="disposal-message" style="margin-top:1rem;"></div>
+
+      <div style="margin-top:1.5rem; display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn btn-sm btn-primary" onclick="showSection('tips')">View Eco Tips →</button>
+        <button class="btn btn-sm btn-outline" onclick="showSection('impact')">Learn the Impact →</button>
+      </div>
+    </div>
+
+    <div id="last-result-notice" style="text-align:center; font-size:0.8rem; color:var(--gray-400); margin-top:6px;"></div>
+  </div>
+</section>
+
+
+<!-- ===========================
+     SECTION: IMPACT
+     =========================== -->
+<section id="impact">
+  <div class="tag">Environmental Science</div>
+  <h2>The Real Cost of E-Waste</h2>
+  <p>Improper disposal of electronics releases a cocktail of toxic substances with devastating long-term consequences.</p>
+
+  <!-- Toxic Materials -->
+  <h3 style="margin-top:1.5rem; margin-bottom:0.25rem;">Toxic Materials Found in E-Waste</h3>
+  <p style="font-size:0.88rem; color:var(--gray-600);">These substances can persist in the environment for decades.</p>
+  <div class="toxin-grid">
+    <div class="toxin-card">
+      <div class="name">Lead (Pb)</div>
+      <p>Found in CRT monitors and circuit boards. Causes neurological damage, especially in children. Contaminates groundwater.</p>
+    </div>
+    <div class="toxin-card">
+      <div class="name">Mercury (Hg)</div>
+      <p>Used in LCD backlights and batteries. Causes kidney and brain damage. Bioaccumulates in the food chain.</p>
+    </div>
+    <div class="toxin-card">
+      <div class="name">Cadmium (Cd)</div>
+      <p>Present in rechargeable batteries. Highly toxic to kidneys; classified as a human carcinogen by the WHO.</p>
+    </div>
+    <div class="toxin-card">
+      <div class="name">Flame Retardants</div>
+      <p>Used in plastic casings. Brominated compounds disrupt hormonal systems and are persistent environmental pollutants.</p>
+    </div>
+    <div class="toxin-card">
+      <div class="name">Barium (Ba)</div>
+      <p>Found in CRT screens. Short-term exposure causes brain swelling, muscle weakness, and heart damage.</p>
+    </div>
+    <div class="toxin-card">
+      <div class="name">Lithium (Li)</div>
+      <p>Powers modern batteries. Improper disposal risks thermal runaway fires that release toxic gases and are extremely hard to extinguish.</p>
+    </div>
+  </div>
+
+  <!-- Comparisons -->
+  <h3 style="margin-top:2rem; margin-bottom:0.75rem;">Putting It in Perspective</h3>
+  <div class="comparison-row">
+    <div class="icon">🌳</div>
+    <div>
+      <strong>1 tonne of e-waste</strong> improperly landfilled requires approximately <strong>50 trees planted</strong> to offset its carbon footprint over 20 years — and that doesn't account for the soil contamination.
+    </div>
+  </div>
+  <div class="comparison-row">
+    <div class="icon">💧</div>
+    <div>
+      A single <strong>lithium-ion phone battery</strong> can contaminate <strong>600,000 litres</strong> of water if it leaches into the groundwater — enough drinking water for one person for 500 years.
+    </div>
+  </div>
+  <div class="comparison-row">
+    <div class="icon">🏭</div>
+    <div>
+      The global e-waste generated in 2023 released an estimated <strong>98 million tonnes of CO₂ equivalent</strong> — more than the annual emissions of many mid-sized countries.
+    </div>
+  </div>
+  <div class="comparison-row">
+    <div class="icon">♻</div>
+    <div>
+      Recycling <strong>1 million laptops</strong> saves the equivalent energy to power <strong>3,500 US homes</strong> for an entire year, thanks to material recovery.
+    </div>
+  </div>
+
+  <!-- Lifecycle -->
+  <div class="card" style="margin-top:1.5rem; border-left:4px solid var(--teal-400);">
+    <h3 style="color:var(--teal-600);">The E-Waste Lifecycle</h3>
+    <p style="font-size:0.9rem; margin:0; color:var(--gray-700);">
+      A device's environmental footprint doesn't start at disposal — manufacturing a single smartphone requires <strong>70+ kg of raw material</strong> extraction. Responsible recycling recovers gold, silver, copper, and rare earth elements, drastically reducing the need for new mining. Each device you recycle is a small act with measurable impact.
+    </p>
+  </div>
+</section>
+
+
+<!-- ===========================
+     SECTION: TIPS
+     =========================== -->
+<section id="tips">
+  <div class="tag">Actionable Advice</div>
+  <h2>How to Reduce Your E-Waste</h2>
+  <p>Small actions compound into massive collective impact. Here's where to start.</p>
+
+  <div class="tips-grid">
+    <div class="tip-card">
+      <div class="tip-icon green">🔧</div>
+      <h3>Repair First</h3>
+      <p>Before replacing a device, explore repair options. Many faults — cracked screens, dead batteries — are affordable to fix and extend device life by years.</p>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon teal">♻</div>
+      <h3>Use Certified Recyclers</h3>
+      <p>Always drop old electronics at an authorised e-waste collection centre or manufacturer take-back program. Never throw them in regular bins.</p>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon amber">💡</div>
+      <h3>Buy Refurbished</h3>
+      <p>Certified refurbished devices are tested, reliable, and cost 30–50% less. Choosing refurbished gives electronics a second life and reduces manufacturing demand.</p>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon green">🎁</div>
+      <h3>Donate Functional Devices</h3>
+      <p>Working but unused electronics can be donated to schools, NGOs, or community centres. One person's "old phone" is another's essential tool.</p>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon teal">🛒</div>
+      <h3>Buy for Longevity</h3>
+      <p>Research repairability scores and software support timelines before purchasing. Devices with 5+ years of software updates are worth the premium.</p>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon amber">🔋</div>
+      <h3>Maintain Batteries Properly</h3>
+      <p>Avoid full discharges and extreme temperatures. Good battery habits can add 2–3 years to a device's usable life, delaying replacement significantly.</p>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon green">📦</div>
+      <h3>Consolidate Devices</h3>
+      <p>Do you really need a separate tablet, laptop, and phone? Fewer, multi-purpose devices mean less material consumption and less eventual waste.</p>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon teal">🏫</div>
+      <h3>Spread Awareness</h3>
+      <p>Share what you know! Most people discard electronics improperly simply because they don't know better. Education is the most scalable solution.</p>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon amber">🗂</div>
+      <h3>Wipe &amp; Recover Data</h3>
+      <p>Fear of data exposure is a top reason people hoard old devices. Securely wipe data with a factory reset, then recycle or donate with confidence.</p>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:2rem; background:var(--green-50); border-color:var(--green-100);">
+    <h3 style="color:var(--green-800);">Find a recycler near you</h3>
+    <p style="font-size:0.9rem; color:var(--green-600); margin-bottom:0.75rem;">
+      Most countries have free, certified e-waste drop-off programs. Look up your local municipality's website or search for manufacturer take-back programs.
+    </p>
+    <p style="font-size:0.82rem; color:var(--green-600); margin:0;">
+      🇮🇳 India: <strong>E-Waste (Management) Rules 2022</strong> — producers are legally required to provide collection facilities. | 🌍 Global: <strong>e-stewards.org</strong> lists certified recyclers worldwide.
+    </p>
+  </div>
+</section>
+
+
+<!-- ===========================
+     SECTION: ABOUT
+     =========================== -->
+<section id="about">
+  <div class="about-hero">
+    <div class="tag" style="background:rgba(255,255,255,0.18); color:#fff; border-color:rgba(255,255,255,0.3);">About This Project</div>
+    <h2 style="margin-top:0.5rem;">Understanding Our Digital Footprint</h2>
+    <p>
+      The E-Waste Impact Calculator is an open, student-friendly tool designed to make the hidden environmental cost of electronics visible, tangible, and actionable.
+    </p>
+    <p style="margin:0; font-size:0.9rem; opacity:0.8;">
+      Built as a single-page web application — no server, no sign-up, no tracking. Just awareness.
+    </p>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h3>How the Calculator Works</h3>
+      <p style="font-size:0.88rem; color:var(--gray-600);">
+        The estimates are based on average device weights and CO₂ emission factors from peer-reviewed lifecycle assessments (LCAs) and the Global E-waste Monitor reports. Calculations are approximate — real impacts vary by device condition, recycling facility efficiency, and local energy grid.
+      </p>
+      <ul class="fact-list">
+        <li><div class="dot"></div>Device weights sourced from manufacturer specifications</li>
+        <li><div class="dot"></div>CO₂ factors from UNEP lifecycle assessment data</li>
+        <li><div class="dot"></div>Landfill multipliers reflect real contamination studies</li>
+        <li><div class="dot"></div>Your last result is saved locally in your browser</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>Why This Matters</h3>
+      <p style="font-size:0.88rem; color:var(--gray-600);">
+        E-waste is the fastest-growing waste stream on Earth. Yet awareness remains low, and responsible disposal is still the exception, not the rule.
+      </p>
+      <ul class="fact-list">
+        <li><div class="dot"></div>62 million tonnes generated globally in 2023</li>
+        <li><div class="dot"></div>Only ~17% formally recycled worldwide</li>
+        <li><div class="dot"></div>Asia generates the most e-waste by volume</li>
+        <li><div class="dot"></div>India ranks 3rd globally in e-waste generation</li>
+        <li><div class="dot"></div>E-waste contains 60+ hazardous substances</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card" style="text-align:center; padding:2rem;">
+    <div style="font-size:2.5rem; margin-bottom:12px;">🌱</div>
+    <h3 style="font-size:1.1rem; color:var(--green-800);">Every device recycled is a vote for a cleaner planet.</h3>
+    <p style="font-size:0.88rem; color:var(--gray-600); max-width:420px; margin:0.5rem auto 1.5rem;">
+      This tool is free to use, share, and adapt. If it helps even one person make a better choice, it has done its job.
+    </p>
+    <button class="btn btn-primary btn-sm" onclick="showSection('calculator')">Try the Calculator</button>
+  </div>
+
+  <div class="card" style="margin-top:1.5rem;">
+    <h3 style="color:var(--green-800); margin-bottom:1rem;">👥 Team Members</h3>
+    <div style="display:flex; flex-direction:column; gap:10px;">
+      <div style="display:flex; align-items:center; gap:14px; padding:10px 14px; background:var(--green-50); border-radius:10px; border:1px solid var(--green-100);">
+        <div style="width:36px; height:36px; border-radius:50%; background:var(--green-400); color:var(--green-900); display:flex; align-items:center; justify-content:center; font-size:0.8rem; font-weight:700; flex-shrink:0;">40</div>
+        <span style="font-weight:600; color:var(--green-800); font-size:0.97rem;">Supriya Pimparkar</span>
+      </div>
+      <div style="display:flex; align-items:center; gap:14px; padding:10px 14px; background:var(--teal-50); border-radius:10px; border:1px solid var(--teal-100);">
+        <div style="width:36px; height:36px; border-radius:50%; background:var(--teal-400); color:#fff; display:flex; align-items:center; justify-content:center; font-size:0.8rem; font-weight:700; flex-shrink:0;">41</div>
+        <span style="font-weight:600; color:var(--teal-800); font-size:0.97rem;">Adit Poojary</span>
+      </div>
+      <div style="display:flex; align-items:center; gap:14px; padding:10px 14px; background:var(--green-50); border-radius:10px; border:1px solid var(--green-100);">
+        <div style="width:36px; height:36px; border-radius:50%; background:var(--green-600); color:#fff; display:flex; align-items:center; justify-content:center; font-size:0.8rem; font-weight:700; flex-shrink:0;">42</div>
+        <span style="font-weight:600; color:var(--green-800); font-size:0.97rem;">Zulfisha Rizvi</span>
+      </div>
+    </div>
+  </div>
+
+  <footer>E-Waste Impact Calculator &nbsp;·&nbsp; Data based on Global E-waste Monitor 2024 &nbsp;·&nbsp; For educational purposes</footer>
+</section>
+
+</main>
+
+<script>
+  /* ===================================================
+     DEVICE DATA — average weight (kg) & CO2 factor
+     CO2 factor = kg CO2e saved by recycling vs landfill
+     Sources: UNEP LCA data, Global E-waste Monitor
+  =================================================== */
+  const DEVICES = {
+    phone:   { label: 'Smartphone/Tablet',         weight: 0.18,  co2: 70,  lead: 0.4,  mercury: 0.002, copper: 14, gold: 0.03 },
+    laptop:  { label: 'Laptop/Computer',            weight: 2.4,   co2: 300, lead: 6,    mercury: 0.005, copper: 60, gold: 0.12 },
+    tv:      { label: 'Television/Monitor',         weight: 9.5,   co2: 120, lead: 20,   mercury: 0.01,  copper: 30, gold: 0.04 },
+    battery: { label: 'Battery/UPS',               weight: 5.5,   co2: 50,  lead: 80,   mercury: 0.1,   copper: 10, gold: 0.01 },
+    fridge:  { label: 'Refrigerator/AC',            weight: 65,    co2: 700, lead: 2,    mercury: 0.005, copper: 90, gold: 0.02 },
+    washer:  { label: 'Washing Machine/Dishwasher', weight: 50,    co2: 400, lead: 1.5,  mercury: 0.003, copper: 70, gold: 0.01 },
+  };
+
+  /* Landfill increases CO2 by ~3x; unknown ~2x */
+  const DISPOSAL_MULT = { recycled: 1, landfill: 3.2, unknown: 2.0 };
+  const DISPOSAL_LABELS = {
+    recycled: { msg: 'good',    text: 'Great choice! Proper recycling recovers valuable materials and prevents toxic contamination.' },
+    landfill: { msg: 'bad',     text: 'Landfill disposal is the worst option — it releases toxins into soil and water and wastes recoverable resources.' },
+    unknown:  { msg: 'neutral', text: 'If you\'re unsure, treat it as landfill and seek out a certified e-waste drop-off near you.' },
+  };
+
+  /* ===================================================
+     NAVIGATION
+  =================================================== */
+  function showSection(id) {
+    document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-links a').forEach(a => {
+      a.classList.toggle('active', a.dataset.section === id);
+    });
+    const target = document.getElementById(id);
+    if (target) target.classList.add('active');
+
+    /* Close mobile menu */
+    document.getElementById('nav-links').classList.remove('open');
+
+    /* Scroll to top */
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    /* Load last result if returning to calculator */
+    if (id === 'calculator') loadLastResult();
+    return false;
+  }
+
+  function toggleMenu() {
+    document.getElementById('nav-links').classList.toggle('open');
+  }
+
+  /* ===================================================
+     CALCULATOR
+  =================================================== */
+  function calculate() {
+    const deviceType    = document.getElementById('device-type').value;
+    const deviceCount   = parseInt(document.getElementById('device-count').value, 10);
+    const disposalMethod = document.getElementById('disposal-method').value;
+    const deviceAge     = parseFloat(document.getElementById('device-age').value) || 3;
+
+    /* Validation */
+    if (!deviceType || !deviceCount || !disposalMethod || deviceCount < 1) {
+      alert('Please fill in all fields before calculating.');
+      return;
+    }
+
+    const dev  = DEVICES[deviceType];
+    const mult = DISPOSAL_MULT[disposalMethod];
+
+    /* Core metrics */
+    const totalWeight = (dev.weight * deviceCount).toFixed(2);
+    const totalCO2    = Math.round(dev.co2 * deviceCount * mult);
+    const trees       = Math.round(totalCO2 / 21); /* avg tree absorbs ~21 kg CO2/yr */
+    const waterLitres = Math.round(dev.mercury * deviceCount * 600000);
+    const leadGrams   = (dev.lead * deviceCount).toFixed(1);
+
+    /* Material % (illustrative relative proportions) */
+    const materials = [
+      { name: 'Lead',    pct: Math.min(100, Math.round((dev.lead / (dev.weight * 1000)) * 100 * 8)), color: 'red' },
+      { name: 'Copper',  pct: Math.min(100, Math.round((dev.copper / (dev.weight * 1000)) * 100 * 2)), color: '' },
+      { name: 'Mercury', pct: Math.min(100, Math.round((dev.mercury / (dev.weight * 1000)) * 100 * 500)), color: 'amber' },
+    ];
+
+    /* Build result HTML */
+    const disposal = DISPOSAL_LABELS[disposalMethod];
+    document.getElementById('result-summary').textContent =
+      `${deviceCount} × ${dev.label} — ${disposalMethod === 'recycled' ? 'properly recycled' : disposalMethod === 'landfill' ? 'sent to landfill' : 'disposal unknown'}`;
+
+    document.getElementById('metric-grid').innerHTML = `
+      <div class="metric-card">
+        <div class="label">Total E-Waste</div>
+        <div class="value">${totalWeight}</div>
+        <div class="unit">kilograms</div>
+      </div>
+      <div class="metric-card">
+        <div class="label">CO₂ Emissions</div>
+        <div class="value">${totalCO2 >= 1000 ? (totalCO2/1000).toFixed(1)+'t' : totalCO2}</div>
+        <div class="unit">${totalCO2 >= 1000 ? 'tonnes CO₂e' : 'kg CO₂e'}</div>
+      </div>
+      <div class="metric-card">
+        <div class="label">Trees to Offset</div>
+        <div class="value">${trees}</div>
+        <div class="unit">trees × 1 year</div>
+      </div>
+      <div class="metric-card">
+        <div class="label">Water at Risk</div>
+        <div class="value">${waterLitres >= 1000 ? Math.round(waterLitres/1000)+'K' : waterLitres}</div>
+        <div class="unit">litres (mercury)</div>
+      </div>
+    `;
+
+    /* Material bars */
+    document.getElementById('material-bars').innerHTML = materials.map(m => `
+      <div style="margin-bottom:10px;">
+        <div style="display:flex; justify-content:space-between; font-size:0.8rem; color:var(--gray-600); margin-bottom:4px;">
+          <span>${m.name}</span><span>${m.pct}% relative concentration</span>
+        </div>
+        <div class="bar-wrap"><div class="bar-fill ${m.color}" style="width:${m.pct}%"></div></div>
+      </div>
+    `).join('');
+
+    /* Disposal message */
+    document.getElementById('disposal-message').innerHTML = disposal.msg === 'good'
+      ? `<div class="good-card"><div class="icon">✅</div><div><strong style="color:var(--teal-800)">Well done!</strong><br><span style="font-size:0.87rem; color:var(--teal-600)">${disposal.text}</span></div></div>`
+      : `<div class="warning-card"><div class="icon">⚠️</div><div><strong style="color:var(--amber-800)">${disposal.msg === 'bad' ? 'High impact method' : 'Uncertain disposal'}</strong><br><span style="font-size:0.87rem; color:var(--amber-400)">${disposal.text}</span></div></div>`;
+
+    /* Show result */
+    const box = document.getElementById('result-box');
+    box.classList.add('visible');
+    setTimeout(() => box.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+
+    /* Save to localStorage */
+    const resultData = { deviceType, deviceCount, disposalMethod, deviceAge, totalWeight, totalCO2, trees, timestamp: new Date().toLocaleString() };
+    try {
+      localStorage.setItem('ewaste_last_result', JSON.stringify(resultData));
+    } catch(e) { /* Storage not available — no-op */ }
+  }
+
+  function resetCalculator() {
+    ['device-type','device-count','disposal-method','device-age'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.value = '';
+    });
+    document.getElementById('result-box').classList.remove('visible');
+    document.getElementById('last-result-notice').textContent = '';
+  }
+
+  /* Restore last result notice from localStorage */
+  function loadLastResult() {
+    try {
+      const saved = localStorage.getItem('ewaste_last_result');
+      if (saved) {
+        const r = JSON.parse(saved);
+        document.getElementById('last-result-notice').textContent =
+          `Last calculation: ${r.deviceCount} × ${DEVICES[r.deviceType]?.label || r.deviceType} on ${r.timestamp} — ${r.totalWeight} kg, ${r.totalCO2} kg CO₂e`;
+      }
+    } catch(e) { /* ignore */ }
+  }
+
+  /* ===================================================
+     INIT — mark home as active on load
+  =================================================== */
+  document.addEventListener('DOMContentLoaded', () => {
+    showSection('home');
+  });
+</script>
+
+</body>
+</html>
